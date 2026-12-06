@@ -10,7 +10,7 @@ function Home({ games, onSelect }) {
     <div className="home">
       <section className="home-hero">
         <span className="eyebrow">Game Center</span>
-        <h2>小游戏合集</h2>
+        <h2>小游戏综合平台</h2>
         <p>一个入口，畅玩多种经典小游戏。挑一个感兴趣的，点开即可开始 —— 当前已有 {playable} 款可立即开玩，更多正在陆续上线。</p>
         <div className="home-stats">
           <div><strong>{games.length}</strong><span>款游戏</span></div>

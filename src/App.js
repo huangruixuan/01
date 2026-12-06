@@ -48,10 +48,10 @@ function App() {
     <div className="app-shell">
       <header className="app-header">
         <div className="brand">
-          <div className="brand-mark" aria-hidden="true"><span /><span /></div>
+          <div className="brand-mark" aria-hidden="true">🎮</div>
           <div>
             <h1>{activeGame ? activeGame.name : '游戏中心'}</h1>
-            <p>{activeGame ? activeGame.tagline : '多种小游戏合集 · 点击卡片开始'}</p>
+            <p>{activeGame ? activeGame.tagline : '一站式小游戏综合平台 · 点击卡片开始'}</p>
           </div>
         </div>
         <div className="header-actions">
@@ -89,7 +89,7 @@ function App() {
         {activeGame && activeGame.id === 'memory' && <Memory />}
       </main>
 
-      <footer className="app-version">游戏中心 · Gobang AI · v{packageInfo.version} · {LAST_UPDATED}</footer>
+      <footer className="app-version">小游戏综合平台 · v{packageInfo.version} · {LAST_UPDATED}</footer>
     </div>
     </ConfigProvider>
   );

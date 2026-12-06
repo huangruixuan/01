@@ -68,3 +68,6 @@ button, select { font: inherit; }
 }
 .back-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
 .app-main { min-height: 44vh; }
+
+/* 品牌图标：游戏手柄 */
+.brand-mark { display: grid; place-items: center; font-size: 22px; line-height: 1; background: var(--accent); color: #fff; }

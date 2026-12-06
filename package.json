@@ -1,7 +1,8 @@
 {
-  "name": "gobang-v3",
-  "version": "3.1.0",
+  "name": "mini-game-hub",
+  "version": "1.0.0",
   "private": true,
+  "description": "小游戏综合平台：五子棋、井字棋、2048、扫雷、贪吃蛇、俄罗斯方块、记忆翻牌，一个入口畅玩多款经典小游戏。",
   "dependencies": {
     "@reduxjs/toolkit": "^1.9.5",
     "@testing-library/jest-dom": "^5.17.0",
