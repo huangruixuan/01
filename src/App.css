@@ -52,3 +52,19 @@ button, select { font: inherit; }
   .app-header { margin-bottom: 16px; }
   .theme-toggle { padding: 8px 11px; }
 }
+
+/* ---- 游戏中心外壳（门户/导航） ---- */
+.header-actions { display: flex; align-items: center; gap: 12px; }
+.back-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 9px 15px;
+  cursor: pointer;
+  font-size: 13px;
+  backdrop-filter: blur(14px);
+  transition: transform 160ms ease, border-color 160ms ease;
+}
+.back-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+.app-main { min-height: 44vh; }

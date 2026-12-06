@@ -1,0 +1,32 @@
+.mem-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+  padding: 26px;
+  backdrop-filter: blur(18px);
+  max-width: 560px;
+  margin: 0 auto;
+}
+.mem-status { font: 650 16px/1.3 Georgia, 'Songti SC', serif; }
+.mem-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 18px auto 0; max-width: 420px; }
+.mem-card {
+  aspect-ratio: 1 / 1;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: 30px;
+  transition: transform 140ms ease, background 160ms ease;
+}
+.mem-card:hover:not(:disabled) { transform: translateY(-2px); }
+.mem-card.up { background: var(--accent-soft); }
+.mem-card.matched { background: color-mix(in srgb, var(--accent) 18%, var(--surface-muted)); box-shadow: inset 0 0 0 2px var(--accent); cursor: default; }
+.mem-face { line-height: 1; }
+.mem-hint { text-align: center; color: var(--text-muted); font-size: 13px; margin: 18px 0 0; line-height: 1.6; }
+@media (max-width: 520px) {
+  .mem-wrap { padding: 18px; border-radius: 20px; }
+  .mem-card { font-size: 24px; }
+}

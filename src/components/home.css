@@ -1,0 +1,97 @@
+.home { display: flex; flex-direction: column; gap: 26px; }
+
+.home-hero {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+  padding: 30px 30px 26px;
+  backdrop-filter: blur(18px);
+}
+.home-hero h2 {
+  margin: 8px 0 12px;
+  font: 700 32px/1.12 Georgia, 'Songti SC', serif;
+  letter-spacing: .02em;
+}
+.home-hero p { margin: 0; color: var(--text-muted); max-width: 660px; line-height: 1.7; font-size: 14px; }
+.home-stats { display: flex; gap: 30px; margin-top: 22px; flex-wrap: wrap; }
+.home-stats > div { display: flex; flex-direction: column; }
+.home-stats strong { font: 700 26px/1 Georgia, serif; color: var(--accent); }
+.home-stats span { color: var(--text-muted); font-size: 12px; margin-top: 5px; }
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.game-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  padding: 22px;
+  backdrop-filter: blur(18px);
+  overflow: hidden;
+  transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+.game-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--card-accent, var(--accent)), transparent);
+  opacity: .9;
+}
+.game-card:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--card-accent, var(--accent)) 45%, var(--border));
+}
+.game-card.is-soon { opacity: .82; }
+.game-card.is-soon:hover { transform: none; }
+
+.game-card-top { display: flex; align-items: center; gap: 14px; }
+.game-icon {
+  width: 52px; height: 52px; flex: 0 0 52px;
+  border-radius: 16px;
+  display: grid; place-items: center;
+  font-size: 26px;
+  background: color-mix(in srgb, var(--card-accent, var(--accent)) 16%, var(--surface-muted));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--card-accent, var(--accent)) 25%, transparent);
+}
+.game-card-head h3 { margin: 0; font: 650 19px/1.2 Georgia, 'Songti SC', serif; }
+.game-en { color: var(--text-muted); font-size: 12px; letter-spacing: .04em; }
+
+.game-tagline { margin: 14px 0 6px; font-weight: 600; font-size: 14px; }
+.game-desc { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.62; flex: 1; }
+
+.game-tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; }
+.tag { font-size: 11px; color: var(--text-muted); background: var(--surface-muted); border-radius: 999px; padding: 4px 10px; }
+
+.game-card-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
+.game-meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-muted); }
+.diff { padding: 3px 9px; border-radius: 999px; background: var(--surface-muted); }
+.diff.easy { color: #3f8f5b; }
+.diff.medium { color: #b5822f; }
+.diff.hard { color: #b74444; }
+
+.play-btn {
+  border: none; cursor: pointer;
+  color: #fff;
+  background: var(--card-accent, var(--accent));
+  border-radius: 999px;
+  padding: 9px 16px;
+  font-size: 13px; font-weight: 600;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+.play-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+.soon-badge { font-size: 12px; color: var(--text-muted); border: 1px dashed var(--border); border-radius: 999px; padding: 7px 13px; }
+
+@media (max-width: 520px) {
+  .home-hero { padding: 22px 18px; border-radius: 20px; }
+  .home-hero h2 { font-size: 25px; }
+  .home-stats { gap: 20px; }
+}

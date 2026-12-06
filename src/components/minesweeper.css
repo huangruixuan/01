@@ -1,0 +1,29 @@
+.ms-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+  padding: 16px;
+  backdrop-filter: blur(18px);
+  max-width: 960px;
+  margin: 0 auto;
+}
+.ms-frame {
+  width: 100%;
+  height: 700px;
+  border: 0;
+  border-radius: 16px;
+  background: #cfd9ec;
+  display: block;
+}
+.ms-hint {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12.5px;
+  margin: 12px 0 0;
+  line-height: 1.6;
+}
+@media (max-width: 520px) {
+  .ms-wrap { padding: 10px; border-radius: 20px; }
+  .ms-frame { height: 78vh; }
+}
