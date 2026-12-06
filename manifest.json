@@ -1,0 +1,26 @@
+{
+  "short_name": "小游戏合集",
+  "name": "小游戏综合平台",
+  "description": "五子棋、井字棋、2048、扫雷、贪吃蛇、俄罗斯方块、记忆翻牌等小游戏合集，一个入口畅玩。",
+  "icons": [
+    {
+      "src": "favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "logo192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "logo512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": ".",
+  "display": "standalone",
+  "theme_color": "#2d6a4f",
+  "background_color": "#f3f5f2"
+}
