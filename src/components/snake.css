@@ -1,0 +1,48 @@
+.sk-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+  padding: 24px;
+  backdrop-filter: blur(18px);
+  max-width: 560px;
+  margin: 0 auto;
+}
+.sk-status { font: 650 16px/1.3 Georgia, 'Songti SC', serif; }
+.sk-controls { display: flex; gap: 8px; }
+.sk-board {
+  display: grid;
+  gap: 2px;
+  background: color-mix(in srgb, var(--text) 12%, var(--surface-muted));
+  padding: 8px;
+  border-radius: 14px;
+  aspect-ratio: 1 / 1;
+  margin: 16px auto 0;
+  max-width: 440px;
+}
+.sk-cell {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 6%, var(--surface-muted));
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+}
+.sk-cell.body { background: var(--accent); border-radius: 5px; }
+.sk-cell.head { background: color-mix(in srgb, var(--accent) 65%, #000); border-radius: 6px; }
+.sk-cell.food { background: transparent; font-size: 12px; }
+.sk-pad { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 16px; }
+.sk-pad > button, .sk-pad div button {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 9px 18px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 16px;
+}
+.sk-pad div { display: flex; gap: 8px; }
+.sk-pad button:hover { border-color: var(--accent); }
+.sk-hint { text-align: center; color: var(--text-muted); font-size: 13px; margin: 16px 0 0; line-height: 1.6; }
+@media (max-width: 520px) {
+  .sk-wrap { padding: 16px; border-radius: 20px; }
+}

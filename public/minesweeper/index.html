@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>扫雷 Minesweeper</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: radial-gradient(circle at 30% 8%, #eaf0fc, #cfd9ec 55%, #b6c2da);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: #1f2937;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .app {
+    background: linear-gradient(180deg, #f5f7fb, #e6ebf4);
+    border-radius: 20px;
+    padding: 16px 16px 14px;
+    box-shadow: 0 24px 60px rgba(30, 41, 59, 0.30), 0 2px 0 #ffffff inset;
+    max-width: 96vw;
+  }
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: linear-gradient(180deg, #45536f, #36425a);
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .counter {
+    font-family: "Consolas", "SFMono-Regular", Menlo, monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: #ff5a5a;
+    background: #10151d;
+    padding: 5px 10px;
+    border-radius: 9px;
+    letter-spacing: 1px;
+    min-width: 96px;
+    text-align: center;
+    box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255,255,255,.08);
+    text-shadow: 0 0 8px rgba(255, 80, 80, 0.6);
+  }
+  .face {
+    font-size: 26px;
+    line-height: 1;
+    width: 52px;
+    height: 52px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(180deg, #ffe27a, #ffcf3d);
+    cursor: pointer;
+    box-shadow: 0 3px 0 #c9a300, 0 5px 10px rgba(0,0,0,.25);
+    transition: transform 0.06s ease;
+  }
+  .face:hover { filter: brightness(1.05); }
+  .face:active { transform: translateY(3px); box-shadow: 0 0 0 #c9a300; }
+  .levels {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .levels button {
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    color: #334155;
+    background: linear-gradient(180deg, #ffffff, #dfe6f1);
+    border: 1px solid #c2ccdd;
+    border-radius: 10px;
+    padding: 7px 12px;
+    cursor: pointer;
+    box-shadow: 0 2px 0 #b7c2d6;
+    transition: all 0.08s ease;
+  }
+  .levels button:hover { background: linear-gradient(180deg,#ffffff,#eaf0fa); }
+  .levels button:active { transform: translateY(2px); box-shadow: none; }
+  .levels button.active {
+    color: #fff;
+    background: linear-gradient(180deg, #4f8cff, #2f6fe0);
+    border-color: #2f6fe0;
+    box-shadow: 0 2px 0 #2354b0;
+  }
+  .levels button.replay {
+    color: #7c3aed;
+    border-color: #c4b5fd;
+    background: linear-gradient(180deg,#f6f2ff,#e9e2ff);
+    box-shadow: 0 2px 0 #c4b5fd;
+  }
+  .board-scroll {
+    overflow: auto;
+    max-width: 92vw;
+    max-height: 74vh;
+    padding: 2px;
+    display: flex;
+    justify-content: center;
+  }
+  #board {
+    display: grid;
+    gap: 2px;
+    background: #8a96ac;
+    padding: 7px;
+    border-radius: 12px;
+    box-shadow: inset 0 3px 12px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255,255,255,.4);
+    width: max-content;
+  }
+  .cell {
+    width: var(--cell);
+    height: var(--cell);
+    background: linear-gradient(145deg, #f8fafd, #d3dbe9);
+    border-radius: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: calc(var(--cell) * 0.52);
+    line-height: 1;
+    cursor: pointer;
+    color: #333;
+    box-shadow: inset 0 2px 0 #ffffff, inset 0 -2px 0 #aeb9cc;
+    transition: background 0.08s ease;
+  }
+  .cell:hover:not(.revealed) {
+    background: linear-gradient(145deg, #ffffff, #e4ebf6);
+  }
+  .cell.revealed {
+    background: #e8ecf3;
+    box-shadow: inset 0 0 0 1px #ccd4e1;
+    cursor: default;
+  }
+  .cell.flag { background: linear-gradient(145deg, #fff3c4, #ffe082); }
+  .cell.question { background: linear-gradient(145deg, #eef6ff, #cfe4ff); color: #2563eb; }
+  .cell.mine { background: linear-gradient(145deg, #ffd9d9, #ffb3b3); }
+  .cell.exploded { background: #ff4d4d; box-shadow: inset 0 0 0 2px #b91c1c; }
+  .cell.wrong { background: linear-gradient(145deg, #ffd9d9, #ffb3b3); }
+  .n1 { color: #1d4ed8; }
+  .n2 { color: #15803d; }
+  .n3 { color: #dc2626; }
+  .n4 { color: #6d28d9; }
+  .n5 { color: #b45309; }
+  .n6 { color: #0e7490; }
+  .n7 { color: #111827; }
+  .n8 { color: #6b7280; }
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+  .status { font-size: 13.5px; font-weight: 600; color: #475569; min-height: 20px; flex: 1; }
+  .best {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #7c3aed;
+    background: #f3edff;
+    border: 1px solid #ddd0ff;
+    border-radius: 8px;
+    padding: 3px 9px;
+    white-space: nowrap;
+  }
+  .help {
+    margin-top: 10px;
+    font-size: 12px;
+    color: #64748b;
+    line-height: 1.7;
+    background: rgba(255,255,255,.55);
+    border-radius: 10px;
+    padding: 9px 12px;
+  }
+  .help b { color: #334155; }
+</style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="counter" id="mineCounter">💣000</div>
+      <button class="face" id="faceBtn" title="重新开始（新一局）">🙂</button>
+      <div class="counter" id="timer">⏱000</div>
+    </div>
+
+    <div class="levels" id="levels">
+      <button data-level="beginner" class="active">初级 9×9</button>
+      <button data-level="intermediate">中级 16×16</button>
+      <button data-level="expert">高级 16×30</button>
+      <button id="replayBtn" class="replay" title="沿用当前雷区重开本局（首点不保平安）">重开本局</button>
+    </div>
+
+    <div class="board-scroll">
+      <div id="board"></div>
+    </div>
+
+    <div class="foot">
+      <div class="status" id="status">点击任意格子开始（首点保平安，不会踩雷）</div>
+      <div class="best" id="best">🏆 最佳：--</div>
+    </div>
+
+    <div class="help">
+      <b>左键</b> 翻开格子；<b>右键</b> 循环标记 🚩旗子 → ❓问号 → 空白；
+      <b>双击数字</b> 且其周围旗子数 = 数字时，自动翻开其余相邻格（旗子插错会踩雷）。
+      翻开所有非雷格即获胜。触屏可 <b>长按</b> 标记。
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LEVELS = {
+    beginner:     { rows: 9,  cols: 9,  mines: 10, cell: 38 },
+    intermediate: { rows: 16, cols: 16, mines: 40, cell: 30 },
+    expert:       { rows: 16, cols: 30, mines: 99, cell: 26 }
+  };
+  var LEVEL_LABEL = { beginner: "初级", intermediate: "中级", expert: "高级" };
+
+  var OFFS = [];
+  for (var dr = -1; dr <= 1; dr++) {
+    for (var dc = -1; dc <= 1; dc++) {
+      if (dr || dc) OFFS.push([dr, dc]);
+    }
+  }
+
+  // ---- DOM ----
+  var boardEl = document.getElementById("board");
+  var mineCounterEl = document.getElementById("mineCounter");
+  var timerEl = document.getElementById("timer");
+  var faceBtn = document.getElementById("faceBtn");
+  var statusEl = document.getElementById("status");
+  var bestEl = document.getElementById("best");
+  var levelsEl = document.getElementById("levels");
+  var replayBtn = document.getElementById("replayBtn");
+
+  // ---- state ----
+  var currentLevel = "beginner";
+  var rows = 9, cols = 9, mines = 10, cellSize = 38;
+  var board = [];        // board[r][c] = {mine, revealed, mark, exploded}
+  var cellEls = [];      // cellEls[r][c] = DOM element
+  var minesPlaced = false;
+  var gameState = "ready"; // ready | playing | won | lost
+  var revealedCount = 0;
+  var flagCount = 0;
+  var timerSeconds = 0;
+  var timerId = null;
+
+  // ---- best times ----
+  var bestTimes = {};
+  try { bestTimes = JSON.parse(localStorage.getItem("ms_best_v1") || "{}") || {}; } catch (e) { bestTimes = {}; }
+  function saveBest() {
+    try { localStorage.setItem("ms_best_v1", JSON.stringify(bestTimes)); } catch (e) {}
+  }
+
+  // ---- helpers ----
+  function pad3(n) {
+    var neg = n < 0;
+    var a = Math.abs(n);
+    var s = String(a);
+    while (s.length < 3) s = "0" + s;
+    return (neg ? "-" : "") + s;
+  }
+  function inBounds(r, c) { return r >= 0 && r < rows && c >= 0 && c < cols; }
+  function forEachNeighbor(r, c, cb) {
+    for (var i = 0; i < OFFS.length; i++) {
+      var nr = r + OFFS[i][0], nc = c + OFFS[i][1];
+      if (inBounds(nr, nc)) cb(nr, nc);
+    }
+  }
+  function countAdjMines(r, c) {
+    var n = 0;
+    forEachNeighbor(r, c, function (nr, nc) { if (board[nr][nc].mine) n++; });
+    return n;
+  }
+
+  // ---- setup ----
+  function newGame() {
+    var cfg = LEVELS[currentLevel];
+    rows = cfg.rows; cols = cfg.cols; mines = cfg.mines; cellSize = cfg.cell;
+
+    board = [];
+    for (var r = 0; r < rows; r++) {
+      var row = [];
+      for (var c = 0; c < cols; c++) {
+        row.push({ mine: false, revealed: false, mark: 0, exploded: false });
+      }
+      board.push(row);
+    }
+    minesPlaced = false;
+    gameState = "ready";
+    revealedCount = 0;
+    flagCount = 0;
+    stopTimer();
+    timerSeconds = 0;
+
+    buildBoard();
+    updateMineCounter();
+    updateTimerDisplay();
+    setFace("🙂");
+    setStatus("点击任意格子开始（首点保平安，不会踩雷）");
+    updateBestDisplay();
+  }
+
+  // Replay the SAME board layout (mines kept). First click is NOT protected here.
+  function replayBoard() {
+    if (!minesPlaced) { newGame(); return; }
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        var cell = board[r][c];
+        cell.revealed = false;
+        cell.mark = 0;
+        cell.exploded = false;
+        // cell.mine stays as-is
+      }
+    }
+    gameState = "ready";
+    revealedCount = 0;
+    flagCount = 0;
+    stopTimer();
+    timerSeconds = 0;
+    updateAllCells();
+    updateMineCounter();
+    updateTimerDisplay();
+    setFace("🙂");
+    setStatus("重开本局：沿用上次雷区，首点不再保平安");
+    updateBestDisplay();
+  }
+
+  function buildBoard() {
+    boardEl.innerHTML = "";
+    boardEl.style.setProperty("--cell", cellSize + "px");
+    boardEl.style.gridTemplateColumns = "repeat(" + cols + ", " + cellSize + "px)";
+    cellEls = [];
+    for (var r = 0; r < rows; r++) {
+      cellEls[r] = [];
+      for (var c = 0; c < cols; c++) {
+        var el = document.createElement("div");
+        el.className = "cell";
+        el.dataset.r = r;
+        el.dataset.c = c;
+        bindCell(el, r, c);
+        cellEls[r][c] = el;
+        boardEl.appendChild(el);
+      }
+    }
+  }
+
+  function bindCell(el, r, c) {
+    el.addEventListener("click", function () {
+      if (el._suppressClick) { el._suppressClick = false; return; }
+      handleReveal(r, c);
+    });
+    el.addEventListener("contextmenu", function (e) {
+      e.preventDefault();
+      toggleMark(r, c);
+    });
+    el.addEventListener("dblclick", function () {
+      handleChord(r, c);
+    });
+    // touch long-press -> mark
+    var pressTimer = null, moved = false;
+    el.addEventListener("touchstart", function () {
+      moved = false;
+      pressTimer = setTimeout(function () {
+        pressTimer = null;
+        if (!moved) {
+          el._suppressClick = true;
+          toggleMark(r, c);
+          if (navigator.vibrate) navigator.vibrate(25);
+        }
+      }, 450);
+    }, { passive: true });
+    el.addEventListener("touchmove", function () {
+      moved = true;
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+    }, { passive: true });
+    el.addEventListener("touchend", function () {
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+    });
+    el.addEventListener("touchcancel", function () {
+      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
+    });
+  }
+
+  // ---- rendering ----
+  function updateCell(r, c) {
+    var cell = board[r][c];
+    var el = cellEls[r][c];
+    el.className = "cell";
+    el.textContent = "";
+    if (cell.revealed) {
+      el.classList.add("revealed");
+      if (cell.mine) {
+        el.classList.add("mine");
+        if (cell.exploded) { el.classList.add("exploded"); el.textContent = "💥"; }
+        else el.textContent = "💣";
+      } else {
+        var n = countAdjMines(r, c);
+        if (n > 0) { el.textContent = n; el.classList.add("n" + n); }
+      }
+    } else {
+      if (cell.mark === 1) { el.classList.add("flag"); el.textContent = "🚩"; }
+      else if (cell.mark === 2) { el.classList.add("question"); el.textContent = "❓"; }
+    }
+  }
+  function updateAllCells() {
+    for (var r = 0; r < rows; r++)
+      for (var c = 0; c < cols; c++) updateCell(r, c);
+  }
+  function updateMineCounter() {
+    mineCounterEl.textContent = "💣" + pad3(mines - flagCount);
+  }
+  function updateTimerDisplay() {
+    timerEl.textContent = "⏱" + pad3(timerSeconds);
+  }
+  function setFace(f) { faceBtn.textContent = f; }
+  function setStatus(s) { statusEl.textContent = s; }
+  function updateBestDisplay() {
+    var b = bestTimes[currentLevel];
+    bestEl.textContent = "🏆 最佳：" + (b ? b + " 秒（" + LEVEL_LABEL[currentLevel] + "）" : "--");
+  }
+
+  // ---- timer ----
+  function startTimer() {
+    if (timerId) return;
+    timerId = setInterval(function () {
+      timerSeconds++;
+      updateTimerDisplay();
+    }, 1000);
+  }
+  function stopTimer() {
+    if (timerId) { clearInterval(timerId); timerId = null; }
+  }
+
+  // ---- mine placement (deferred to first reveal) ----
+  function placeMines(safeR, safeC) {
+    // exclude the first-clicked cell and its neighbors, so the first click always opens an area
+    var forbidden = {};
+    forbidden[safeR * cols + safeC] = true;
+    forEachNeighbor(safeR, safeC, function (nr, nc) { forbidden[nr * cols + nc] = true; });
+
+    var all = [];
+    for (var r = 0; r < rows; r++)
+      for (var c = 0; c < cols; c++)
+        if (!forbidden[r * cols + c]) all.push([r, c]);
+
+    // fallback: if not enough cells, only exclude the clicked cell itself
+    if (all.length < mines) {
+      forbidden = {};
+      forbidden[safeR * cols + safeC] = true;
+      all = [];
+      for (var r2 = 0; r2 < rows; r2++)
+        for (var c2 = 0; c2 < cols; c2++)
+          if (!forbidden[r2 * cols + c2]) all.push([r2, c2]);
+    }
+
+    // shuffle
+    for (var i = all.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = all[i]; all[i] = all[j]; all[j] = t;
+    }
+    for (var k = 0; k < mines && k < all.length; k++) {
+      board[all[k][0]][all[k][1]].mine = true;
+    }
+  }
+
+  // ---- reveal ----
+  function revealFrom(r, c) {
+    var stack = [[r, c]];
+    while (stack.length) {
+      var cur = stack.pop();
+      var cr = cur[0], cc = cur[1];
+      var cell = board[cr][cc];
+      if (cell.revealed || cell.mark === 1 || cell.mine) continue;
+      cell.revealed = true;
+      revealedCount++;
+      updateCell(cr, cc);
+      if (countAdjMines(cr, cc) === 0) {
+        forEachNeighbor(cr, cc, function (nr, nc) {
+          var nb = board[nr][nc];
+          if (!nb.revealed && nb.mark !== 1 && !nb.mine) stack.push([nr, nc]);
+        });
+      }
+    }
+  }
+
+  function handleReveal(r, c) {
+    if (gameState === "won" || gameState === "lost") return;
+    var cell = board[r][c];
+    if (cell.revealed) return;
+    if (cell.mark === 1) return; // flag blocks reveal
+
+    if (gameState === "ready") {
+      if (!minesPlaced) { placeMines(r, c); minesPlaced = true; }
+      gameState = "playing";
+      startTimer();
+    }
+    if (cell.mine) {
+      cell.revealed = true;
+      loseGame(r, c);
+      return;
+    }
+    revealFrom(r, c);
+    if (gameState !== "lost") checkWin();
+  }
+
+  // ---- right-click mark cycle: 0 -> 1(flag) -> 2(question) -> 0 ----
+  function toggleMark(r, c) {
+    if (gameState === "won" || gameState === "lost") return;
+    var cell = board[r][c];
+    if (cell.revealed) return;
+    var old = cell.mark;
+    var nw = (old + 1) % 3;
+    cell.mark = nw;
+    if (old === 1) flagCount--;
+    if (nw === 1) flagCount++;
+    updateCell(r, c);
+    updateMineCounter();
+  }
+
+  // ---- double-click chord ----
+  function handleChord(r, c) {
+    if (gameState !== "playing" && gameState !== "ready") return;
+    var cell = board[r][c];
+    if (!cell.revealed) return;
+    var n = countAdjMines(r, c);
+    if (n === 0) return;
+
+    var flags = 0;
+    forEachNeighbor(r, c, function (nr, nc) { if (board[nr][nc].mark === 1) flags++; });
+    if (flags !== n) return; // mismatch -> nothing happens
+
+    var targets = [];
+    forEachNeighbor(r, c, function (nr, nc) {
+      var t = board[nr][nc];
+      if (!t.revealed && t.mark !== 1) targets.push([nr, nc]);
+    });
+
+    for (var i = 0; i < targets.length; i++) {
+      if (gameState === "lost") break;
+      var tr = targets[i][0], tc = targets[i][1];
+      var t = board[tr][tc];
+      if (t.revealed || t.mark === 1) continue;
+      if (t.mine) { t.revealed = true; loseGame(tr, tc); break; }
+      revealFrom(tr, tc);
+    }
+    if (gameState !== "lost") checkWin();
+  }
+
+  // ---- end states ----
+  function checkWin() {
+    if (gameState === "lost" || gameState === "won") return;
+    if (revealedCount === rows * cols - mines) winGame();
+  }
+
+  function winGame() {
+    gameState = "won";
+    stopTimer();
+    setFace("😎");
+    // auto-flag remaining mines
+    for (var r = 0; r < rows; r++)
+      for (var c = 0; c < cols; c++) {
+        var cell = board[r][c];
+        if (cell.mine && !cell.revealed) { cell.mark = 1; }
+      }
+    updateAllCells();
+    // recompute flag count display
+    flagCount = mines;
+    updateMineCounter();
+
+    var isNewBest = false;
+    if (!bestTimes[currentLevel] || timerSeconds < bestTimes[currentLevel]) {
+      bestTimes[currentLevel] = timerSeconds;
+      saveBest();
+      isNewBest = true;
+    }
+    updateBestDisplay();
+    setStatus("🏆 恭喜通关！用时 " + timerSeconds + " 秒" + (isNewBest ? "　🎉 新纪录！" : ""));
+  }
+
+  function loseGame(er, ec) {
+    gameState = "lost";
+    stopTimer();
+    setFace("😵");
+    // reveal all mines
+    for (var r = 0; r < rows; r++)
+      for (var c = 0; c < cols; c++) {
+        if (board[r][c].mine) board[r][c].revealed = true;
+      }
+    board[er][ec].exploded = true;
+    updateAllCells();
+    // mark wrongly-placed flags with a cross
+    for (var r2 = 0; r2 < rows; r2++)
+      for (var c2 = 0; c2 < cols; c2++) {
+        var cell = board[r2][c2];
+        if (cell.mark === 1 && !cell.mine) {
+          var el = cellEls[r2][c2];
+          el.classList.add("wrong");
+          el.textContent = "❌";
+        }
+      }
+    setStatus("💥 踩到雷了！点击笑脸再来一局");
+  }
+
+  // ---- wiring ----
+  faceBtn.addEventListener("click", newGame);
+  replayBtn.addEventListener("click", replayBoard);
+
+  levelsEl.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-level]");
+    if (!btn) return;
+    var lvl = btn.getAttribute("data-level");
+    if (!LEVELS[lvl]) return;
+    currentLevel = lvl;
+    Array.prototype.forEach.call(levelsEl.querySelectorAll("button[data-level]"), function (b) {
+      b.classList.toggle("active", b === btn);
+    });
+    newGame();
+  });
+
+  // go
+  newGame();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+.ttt-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 26px;
+  box-shadow: var(--shadow);
+  padding: 26px;
+  backdrop-filter: blur(18px);
+  max-width: 560px;
+  margin: 0 auto;
+}
+.game-bar { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 20px; flex-wrap: wrap; }
+.ttt-status { font: 650 18px/1.2 Georgia, 'Songti SC', serif; }
+.ttt-controls { display: flex; align-items: center; gap: 10px; }
+.seg { display: inline-flex; background: var(--surface-muted); border-radius: 999px; padding: 3px; }
+.seg button { border: none; background: transparent; color: var(--text-muted); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; }
+.seg button.on { background: var(--accent); color: #fff; }
+.reset-btn { border: 1px solid var(--border); background: var(--surface-solid); color: var(--text); border-radius: 999px; padding: 8px 14px; cursor: pointer; font-size: 13px; transition: border-color 150ms ease; }
+.reset-btn:hover { border-color: var(--accent); }
+
+.ttt-board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; aspect-ratio: 1 / 1; max-width: 420px; margin: 0 auto; }
+.ttt-cell {
+  display: grid; place-items: center;
+  font: 700 46px/1 Georgia, serif;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  cursor: pointer;
+  color: var(--text);
+  transition: transform 120ms ease, background 160ms ease;
+}
+.ttt-cell:hover:not(:disabled) { transform: translateY(-2px); background: var(--accent-soft); }
+.ttt-cell.x { color: var(--accent); }
+.ttt-cell.o { color: var(--danger); }
+.ttt-cell:disabled { cursor: default; }
+.ttt-hint { text-align: center; color: var(--text-muted); font-size: 13px; margin: 18px 0 0; line-height: 1.6; }
+
+@media (max-width: 520px) {
+  .ttt-wrap { padding: 18px; border-radius: 20px; }
+  .ttt-cell { font-size: 38px; border-radius: 14px; }
+}
